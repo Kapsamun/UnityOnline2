@@ -40,12 +40,13 @@ public class PlayerNetwork : NetworkBehaviour
         {
             spawnPoints = new List<Transform>();
 
+            // Заполняем точки спавна (находим объекты с тегом Respawn (этот тег на точках спавна))
             GameObject[] respawnObjects = GameObject.FindGameObjectsWithTag("Respawn");
             foreach (GameObject point in respawnObjects)
                 spawnPoints.Add(point.transform);
         }
 
-
+        // Подписываемся на события
         HP.OnValueChanged += OnHpChanged;
         IsAlive.OnValueChanged += OnIsAliveChanged;
 
@@ -56,6 +57,7 @@ public class PlayerNetwork : NetworkBehaviour
 
             if (spawnPoints.Count > 0)
             {
+                // Выбор рандомной точки спавна из списка
                 int index = Random.Range(0, spawnPoints.Count);
                 transform.position = spawnPoints[index].position;
             }
@@ -81,10 +83,14 @@ public class PlayerNetwork : NetworkBehaviour
         IsAlive.OnValueChanged -= OnIsAliveChanged;
     }
 
+    /// <summary>
+    /// Метод, срабатывающий при изменении HP
+    /// </summary>
     private void OnHpChanged(int prev, int next)
     {
         // Только сервер запускает цикл смерти
         if (!IsServer) return;
+
         if (next <= 0 && IsAlive.Value)
         {
             IsAlive.Value = false;
@@ -92,6 +98,9 @@ public class PlayerNetwork : NetworkBehaviour
         }
     }
 
+    /// <summary>
+    /// Метод, срабатывающий при изменении состояния isAlive игрока
+    /// </summary>
     private void OnIsAliveChanged(bool prev, bool next)
     {
         if (next == false)
@@ -118,6 +127,7 @@ public class PlayerNetwork : NetworkBehaviour
 
         TPPlayerClientRpc(newPosition);
 
+        // Сбрасываем значения до значений по умолчанию
         HP.Value = 100;
         Ammo.Value = 10;
         IsAlive.Value = true;
